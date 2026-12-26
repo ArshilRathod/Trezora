@@ -505,6 +505,34 @@ def run_multi_agent_investigation(
             f"FX stress ({fx.get('base_rate')}→{fx.get('stress_rate')} USD/SGD): SGD {fx.get('base_value', 0):,.0f} → SGD {fx.get('stress_value', 0):,.0f} ({fx.get('percentage_difference', 0):+.2f}%). "
             f"Compliance: {comp.get('overall_status', 'unknown').upper()} | Verification: {ver.get('status', 'unknown').upper()}."
         )
+        # Question-aware deterministic lead sentence (100% verified backend numbers)
+        q_low = (state.get("user_query") or "").lower()
+        lead_answer = ""
+        if any(k in q_low for k in ("fx", "sgd", "currency", "exchange", "rate")):
+            lead_answer = (
+                f"FX Stress Impact: Moving USD/SGD from {fx.get('base_rate')} to {fx.get('stress_rate')} shifts the equivalent obligation "
+                f"from SGD {fx.get('base_value', 0):,.0f} to SGD {fx.get('stress_value', 0):,.0f} "
+                f"({fx.get('absolute_difference', 0):+,.0f} SGD, {fx.get('percentage_difference', 0):+.2f}%)."
+            )
+        elif any(k in q_low for k in ("verif", "compli", "policy", "approv", "who can")):
+            passed = sum(1 for c in (ver.get("checks") or []) if c.get("passed"))
+            total_c = len(ver.get("checks") or [])
+            lead_answer = (
+                f"Governance Status: Verification is {ver.get('status', 'unknown').upper()} ({passed}/{total_c} checks passed) "
+                f"and compliance is {comp.get('overall_status', 'unknown').upper()}. "
+                f"Funding above USD 1,000,000 requires sign-off by the 'approver' role (administrators and submitters cannot approve)."
+            )
+        elif any(k in q_low for k in ("save", "saving", "bank", "cost", "cheap", "efficien", "optim", "strategy", "singapore", "cap")):
+            lead_answer = (
+                f"Funding Cost Comparison: {opt.get('explanation', '')}"
+            )
+        elif any(k in q_low for k in ("why", "short", "deficit", "breach", "gap")):
+            lead_answer = (
+                f"Root Cause: {state['entity_code']} hits a reserve breach on Day {fc.get('first_breach_day')} "
+                f"(lowest projected balance USD {fc.get('min_projected_balance_usd', 0):,.2f} vs minimum reserve), "
+                f"creating a USD {fc.get('required_funding_usd', 0):,.2f} funding requirement despite positive group-wide surplus."
+            )
+
         if state["execution_mode"] in ("ollama_llm", "gemini_llm"):
             llm_sum = generate_llm_explanation(
                 f"You are a corporate treasury advisor. Answer the user's specific question directly in 2-4 crisp sentences using ONLY these verified backend facts (never invent or alter any number):\n\nUser Question: {state['user_query']}\n\nVerified Backend Facts: {exec_summary}",
@@ -512,6 +540,10 @@ def run_multi_agent_investigation(
             )
             if llm_sum:
                 exec_summary = f"{llm_sum}\n\nVerified Figures: {exec_summary}"
+            elif lead_answer:
+                exec_summary = f"{lead_answer}\n\nFull Investigation: {exec_summary}"
+        elif lead_answer:
+            exec_summary = f"{lead_answer}\n\nFull Investigation: {exec_summary}"
 
         report_payload = {
             "funding_plan_id": fplan_id,
