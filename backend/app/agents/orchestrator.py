@@ -217,9 +217,9 @@ def run_multi_agent_investigation(
         db.commit()
 
         reasoning = f"Created structured investigation plan for {plan.target_entity_code} ({plan.horizon_days}-day horizon, {plan.duration_days}-day funding term). Dispatching Cash Flow, Liquidity, and FX Risk specialist agents."
-        if state["execution_mode"] == "ollama_llm":
+        if state["execution_mode"] in ("ollama_llm", "gemini_llm"):
             llm_note = generate_llm_explanation(
-                f"You are a corporate Treasury Manager AI. In 2 concise sentences, state why investigating a subsidiary liquidity shortage requires inspecting cash flows, global surplus, FX exposure, and policy compliance. Query: {state['user_query']}",
+                f"You are a corporate Treasury Manager AI. In 2 concise sentences, state why investigating this query requires inspecting cash flows, global surplus, FX exposure, and policy compliance. Query: {state['user_query']}",
                 model=state.get("llm_model"),
             )
             if llm_note:
@@ -505,9 +505,9 @@ def run_multi_agent_investigation(
             f"FX stress ({fx.get('base_rate')}→{fx.get('stress_rate')} USD/SGD): SGD {fx.get('base_value', 0):,.0f} → SGD {fx.get('stress_value', 0):,.0f} ({fx.get('percentage_difference', 0):+.2f}%). "
             f"Compliance: {comp.get('overall_status', 'unknown').upper()} | Verification: {ver.get('status', 'unknown').upper()}."
         )
-        if state["execution_mode"] == "ollama_llm":
+        if state["execution_mode"] in ("ollama_llm", "gemini_llm"):
             llm_sum = generate_llm_explanation(
-                f"Write a crisp 2-sentence executive treasury summary using ONLY these verified facts (do not alter numbers): {exec_summary}",
+                f"You are a corporate treasury advisor. Answer the user's specific question directly in 2-4 crisp sentences using ONLY these verified backend facts (never invent or alter any number):\n\nUser Question: {state['user_query']}\n\nVerified Backend Facts: {exec_summary}",
                 model=state.get("llm_model"),
             )
             if llm_sum:
