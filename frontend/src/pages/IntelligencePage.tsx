@@ -93,11 +93,11 @@ export const IntelligencePage: React.FC = () => {
         </button>
       </div>
 
-      {/* Clear LLM-unavailable notice (only when offline) */}
+      {/* Clear LLM-unavailable / demo mode notice */}
       {statusQ.data && !llmAvailable && (
         <div className="rounded-lg border border-line bg-surface-2 px-3.5 py-2 text-xs text-ink-muted flex items-center gap-2">
           <AlertTriangle className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-          <span>LLM unavailable — showing verified deterministic results.</span>
+          <span>Demo version uses synthetic data and verified deterministic results only — no live LLM or banking API connected.</span>
         </div>
       )}
 
