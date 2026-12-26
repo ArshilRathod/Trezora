@@ -21,6 +21,7 @@ import { AuditTrailPage } from './pages/AuditTrailPage'
 import { GovernancePage } from './pages/GovernancePage'
 import { ReportsPage } from './pages/ReportsPage'
 import { SettingsPage } from './pages/SettingsPage'
+import { DataIngestionPage } from './pages/DataIngestionPage'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -65,6 +66,7 @@ const AppRoutes: React.FC = () => {
           <Route path="/approvals" element={<ApprovalsPage />} />
           <Route path="/audit" element={<AuditTrailPage />} />
           <Route path="/reports" element={<ReportsPage />} />
+          <Route path="/data-import" element={<DataIngestionPage />} />
           <Route path="/settings" element={<SettingsPage />} />
         </Route>
       </Routes>

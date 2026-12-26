@@ -48,52 +48,26 @@ interface NavGroup {
   items: NavItem[]
 }
 
+const PRIMARY_NAV: NavItem[] = [
+  { to: '/', label: 'Overview', icon: LayoutDashboard, end: true },
+  { to: '/liquidity', label: 'Liquidity', icon: Activity, badgeKey: 'risk' },
+  { to: '/funding', label: 'Funding & Cash Flow', icon: Coins },
+  { to: '/scenarios', label: 'Risk & Scenarios', icon: SlidersHorizontal },
+  { to: '/ai', label: 'AI Copilot', icon: Sparkles },
+]
+
+const SECONDARY_NAV: NavItem[] = [
+  { to: '/global-treasury', label: 'Entities & Banks', icon: Building2 },
+  { to: '/data-import', label: 'Data Import & Accuracy', icon: FileBarChart2 },
+  { to: '/approvals', label: 'Approvals', icon: CheckSquare, badgeKey: 'approvals' },
+  { to: '/governance', label: 'Compliance & Audit', icon: ShieldCheck },
+  { to: '/reports', label: 'Reports', icon: FileBarChart2 },
+  { to: '/settings', label: 'Settings', icon: Settings },
+]
+
 const NAV_GROUPS: NavGroup[] = [
-  {
-    id: 'workspace',
-    label: 'Workspace',
-    items: [{ to: '/', label: 'Overview', icon: LayoutDashboard, end: true }],
-  },
-  {
-    id: 'operations',
-    label: 'Treasury Operations',
-    items: [
-      { to: '/liquidity', label: 'Cash & Liquidity', icon: Activity, badgeKey: 'risk' },
-      { to: '/global-treasury', label: 'Entities & Accounts', icon: Building2 },
-    ],
-  },
-  {
-    id: 'financial',
-    label: 'Financial Management',
-    items: [
-      { to: '/funding', label: 'Funding & Debt', icon: Coins },
-      { to: '/fx', label: 'FX & Risk', icon: Globe2 },
-      { to: '/scenarios', label: 'Scenario Planning', icon: SlidersHorizontal },
-    ],
-  },
-  {
-    id: 'intelligence',
-    label: 'Intelligence',
-    items: [{ to: '/ai', label: 'AI & Insights', icon: Bot }],
-  },
-  {
-    id: 'governance',
-    label: 'Control & Governance',
-    items: [
-      { to: '/approvals', label: 'Approvals', icon: CheckSquare, badgeKey: 'approvals' },
-      { to: '/governance', label: 'Compliance & Audit', icon: ShieldCheck },
-    ],
-  },
-  {
-    id: 'reporting',
-    label: 'Reporting',
-    items: [{ to: '/reports', label: 'Reports', icon: FileBarChart2 }],
-  },
-  {
-    id: 'admin',
-    label: 'Administration',
-    items: [{ to: '/settings', label: 'Administration', icon: Settings }],
-  },
+  { id: 'primary', label: 'Core', items: PRIMARY_NAV },
+  { id: 'secondary', label: 'Operations & Admin', items: SECONDARY_NAV },
 ]
 
 const ROUTE_META: Record<string, { section: string; label: string }> = {
@@ -120,77 +94,77 @@ const WORKFLOW_GUIDE: Record<
 > = {
   '/': {
     step: 0,
-    title: 'Executive Overview',
-    insight: 'Start here: a group holding $26M global cash (+$3M surplus) can still face a $3.5M subsidiary shortfall.',
+    title: 'Overview',
+    insight: '$26M group cash, yet $3.5M subsidiary shortfall.',
     next: { to: '/liquidity', label: 'Step 1: Cash & Liquidity' },
   },
   '/liquidity': {
     step: 1,
-    title: 'Cash Investigation',
-    insight: 'Deterministic Python Decimal engine flags the exact subsidiary liquidity gap — zero LLM math.',
+    title: 'Cash & Liquidity',
+    insight: 'Deterministic Python forecast — zero LLM math.',
     prev: { to: '/', label: 'Overview' },
-    next: { to: '/global-treasury', label: 'Step 2: Entities & Accounts' },
+    next: { to: '/global-treasury', label: 'Step 2: Entities' },
   },
   '/global-treasury': {
     step: 2,
-    title: 'Consolidated Cash Visibility',
-    insight: 'Exposes idle surplus sitting across other entities while one subsidiary runs short.',
-    prev: { to: '/liquidity', label: 'Cash & Liquidity' },
-    next: { to: '/funding', label: 'Step 3: Funding & Debt' },
+    title: 'Entities & Accounts',
+    insight: 'Idle surplus across other subsidiaries.',
+    prev: { to: '/liquidity', label: 'Liquidity' },
+    next: { to: '/funding', label: 'Step 3: Funding' },
   },
   '/funding': {
     step: 3,
-    title: 'Funding Optimization (OR-Tools)',
-    insight: 'Constraint solver picks the lowest-cost intercompany / credit funding plan.',
-    prev: { to: '/global-treasury', label: 'Entities & Accounts' },
+    title: 'Funding & Debt',
+    insight: 'Lowest-cost plan via OR-Tools.',
+    prev: { to: '/global-treasury', label: 'Entities' },
     next: { to: '/fx', label: 'Step 4: FX & Risk' },
   },
   '/fx': {
     step: 4,
-    title: 'FX Exposure & Risk',
-    insight: 'Quantifies currency exposure and hedge sensitivity before committing cross-border funds.',
-    prev: { to: '/funding', label: 'Funding & Debt' },
+    title: 'FX & Risk',
+    insight: 'Exposure & rate shock stress tests.',
+    prev: { to: '/funding', label: 'Funding' },
     next: { to: '/ai', label: 'Step 5: AI & Insights' },
   },
   '/scenarios': {
     step: 4,
-    title: 'Scenario Simulation',
-    insight: 'Stress-test macro and FX shocks deterministically before recommending action.',
+    title: 'Scenario Planning',
+    insight: 'Deterministic shock simulations.',
     prev: { to: '/fx', label: 'FX & Risk' },
     next: { to: '/ai', label: 'Step 5: AI & Insights' },
   },
   '/ai': {
     step: 5,
-    title: 'AI & Insights (9-Agent Execution)',
-    insight: 'Every agent calls real backend tools and separates verified calculations from AI recommendations.',
+    title: 'AI & Insights',
+    insight: '9 real-tool agents + grounded Copilot.',
     prev: { to: '/fx', label: 'FX & Risk' },
     next: { to: '/approvals', label: 'Step 6: Approvals' },
   },
   '/agents': {
     step: 5,
     title: 'Agent Monitor',
-    insight: 'Live trace of 9 LangGraph agents executing real Python financial tools.',
+    insight: 'Live 9-agent execution trace.',
     prev: { to: '/fx', label: 'FX & Risk' },
     next: { to: '/approvals', label: 'Step 6: Approvals' },
   },
   '/copilot': {
     step: 5,
     title: 'AI Copilot',
-    insight: 'Grounded strictly in deterministic backend data — never hallucinated numbers.',
+    insight: 'Grounded in verified backend data.',
     prev: { to: '/ai', label: 'AI & Insights' },
     next: { to: '/approvals', label: 'Step 6: Approvals' },
   },
   '/approvals': {
     step: 6,
-    title: 'Human Approval Gate (RBAC)',
-    insight: 'Zero autonomous fund transfers: only authorized approver roles can sign off.',
+    title: 'Approvals',
+    insight: 'RBAC human sign-off required.',
     prev: { to: '/ai', label: 'AI & Insights' },
     next: { to: '/governance', label: 'Compliance & Audit' },
   },
   '/governance': {
     step: 6,
-    title: 'Compliance & Audit Record',
-    insight: 'Policy validation and append-only audit trail for every decision and simulation.',
+    title: 'Compliance & Audit',
+    insight: 'Policy checks + append-only audit log.',
     prev: { to: '/approvals', label: 'Approvals' },
     next: { to: '/reports', label: 'Reports' },
   },

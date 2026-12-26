@@ -123,10 +123,10 @@ export const LoginPage: React.FC = () => {
               <div className="p-2 rounded-lg bg-brand-soft text-brand">
                 <Lock className="w-4 h-4" />
               </div>
-              <h2 className="text-lg font-bold text-ink">Sign In to Evaluation Portal</h2>
+              <h2 className="text-lg font-bold text-ink">Sign In</h2>
             </div>
             <p className="text-xs text-ink-muted mb-6">
-              Select a demo credential on the right or enter your email and password to enter the workspace.
+              Pick a demo account on the right or enter credentials.
             </p>
 
             <form onSubmit={handleSubmit} className="space-y-4">
