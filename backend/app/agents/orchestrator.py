@@ -217,7 +217,7 @@ def run_multi_agent_investigation(
         db.commit()
 
         reasoning = f"Created structured investigation plan for {plan.target_entity_code} ({plan.horizon_days}-day horizon, {plan.duration_days}-day funding term). Dispatching Cash Flow, Liquidity, and FX Risk specialist agents."
-        if state["execution_mode"] in ("ollama_llm", "gemini_llm"):
+        if state["execution_mode"] == "ollama_llm":
             llm_note = generate_llm_explanation(
                 f"You are a corporate Treasury Manager AI. In 2 concise sentences, state why investigating this query requires inspecting cash flows, global surplus, FX exposure, and policy compliance. Query: {state['user_query']}",
                 model=state.get("llm_model"),
@@ -533,7 +533,7 @@ def run_multi_agent_investigation(
                 f"creating a USD {fc.get('required_funding_usd', 0):,.2f} funding requirement despite positive group-wide surplus."
             )
 
-        if state["execution_mode"] in ("ollama_llm", "gemini_llm"):
+        if state["execution_mode"] == "ollama_llm":
             llm_sum = generate_llm_explanation(
                 f"You are a corporate treasury advisor. Answer the user's specific question directly in 2-4 crisp sentences using ONLY these verified backend facts (never invent or alter any number):\n\nUser Question: {state['user_query']}\n\nVerified Backend Facts: {exec_summary}",
                 model=state.get("llm_model"),
