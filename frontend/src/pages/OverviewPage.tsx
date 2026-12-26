@@ -330,9 +330,6 @@ export const OverviewPage: React.FC = () => {
           <div className="rounded-xl border border-line bg-surface p-5 shadow-card space-y-3">
             <div className="flex items-center justify-between">
               <h2 className="text-sm font-bold text-ink">Funding Summary</h2>
-              <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-surface-2 border border-line text-ink-muted">
-                OR-Tools Ready
-              </span>
             </div>
             <div className="flex items-baseline justify-between">
               <span className="text-xs text-ink-muted">Required Funding</span>

@@ -51,43 +51,30 @@ interface NavGroup {
 const PRIMARY_NAV: NavItem[] = [
   { to: '/', label: 'Overview', icon: LayoutDashboard, end: true },
   { to: '/liquidity', label: 'Liquidity', icon: Activity, badgeKey: 'risk' },
-  { to: '/funding', label: 'Funding & Cash Flow', icon: Coins },
-  { to: '/scenarios', label: 'Risk & Scenarios', icon: SlidersHorizontal },
-  { to: '/intelligence', label: 'Intelligence', icon: Sparkles },
+  { to: '/funding', label: 'Funding', icon: Coins },
+  { to: '/scenarios', label: 'Scenarios', icon: SlidersHorizontal },
+  { to: '/intelligence', label: 'AI Investigate', icon: Sparkles },
+  { to: '/governance', label: 'Governance', icon: ShieldCheck, badgeKey: 'approvals' },
 ]
 
 const SECONDARY_NAV: NavItem[] = [
-  { to: '/global-treasury', label: 'Entities & Banks', icon: Building2 },
-  { to: '/data-import', label: 'Data Import & Accuracy', icon: FileBarChart2 },
-  { to: '/approvals', label: 'Approvals', icon: CheckSquare, badgeKey: 'approvals' },
-  { to: '/governance', label: 'Compliance & Audit', icon: ShieldCheck },
-  { to: '/reports', label: 'Reports', icon: FileBarChart2 },
-  { to: '/impact', label: 'Business Impact', icon: Activity },
-  { to: '/architecture', label: 'Architecture', icon: Compass },
   { to: '/settings', label: 'Settings', icon: Settings },
 ]
 
 const NAV_GROUPS: NavGroup[] = [
-  { id: 'primary', label: 'Core', items: PRIMARY_NAV },
-  { id: 'secondary', label: 'Operations & Admin', items: SECONDARY_NAV },
+  { id: 'primary', label: 'Menu', items: PRIMARY_NAV },
+  { id: 'secondary', label: 'System', items: SECONDARY_NAV },
 ]
 
 const ROUTE_META: Record<string, { section: string; label: string }> = {
-  '/': { section: 'Workspace', label: 'Overview' },
-  '/liquidity': { section: 'Treasury Operations', label: 'Cash & Liquidity' },
-  '/global-treasury': { section: 'Treasury Operations', label: 'Entities & Accounts' },
-  '/funding': { section: 'Financial Management', label: 'Funding & Debt' },
-  '/fx': { section: 'Financial Management', label: 'FX & Risk' },
-  '/scenarios': { section: 'Financial Management', label: 'Scenario Planning' },
-  '/ai': { section: 'Intelligence', label: 'AI & Insights' },
-  '/agents': { section: 'Intelligence', label: 'Agent Monitor' },
-  '/copilot': { section: 'Intelligence', label: 'AI Copilot' },
-  '/approvals': { section: 'Control & Governance', label: 'Approvals' },
-  '/governance': { section: 'Control & Governance', label: 'Compliance & Audit' },
-  '/compliance': { section: 'Control & Governance', label: 'Compliance' },
-  '/audit': { section: 'Control & Governance', label: 'Audit Trail' },
-  '/reports': { section: 'Reporting', label: 'Reports' },
-  '/settings': { section: 'Administration', label: 'Administration' },
+  '/': { section: 'Trezora', label: 'Overview' },
+  '/liquidity': { section: 'Trezora', label: 'Liquidity' },
+  '/funding': { section: 'Trezora', label: 'Funding' },
+  '/scenarios': { section: 'Trezora', label: 'Scenarios' },
+  '/intelligence': { section: 'Trezora', label: 'AI Investigate' },
+  '/governance': { section: 'Trezora', label: 'Governance' },
+  '/fx': { section: 'Trezora', label: 'FX Risk' },
+  '/settings': { section: 'System', label: 'Settings' },
 }
 
 const WORKFLOW_GUIDE: Record<
@@ -97,78 +84,42 @@ const WORKFLOW_GUIDE: Record<
   '/': {
     step: 0,
     title: 'Overview',
-    insight: '$26M group cash, yet $3.5M subsidiary shortfall.',
-    next: { to: '/liquidity', label: 'Step 1: Cash & Liquidity' },
+    insight: '$26M group cash, yet $3.5M US shortfall.',
+    next: { to: '/liquidity', label: 'Step 1: Liquidity' },
   },
   '/liquidity': {
     step: 1,
-    title: 'Cash & Liquidity',
-    insight: 'Deterministic Python forecast — zero LLM math.',
+    title: 'Liquidity',
+    insight: 'Daily forecast flags the reserve breach.',
     prev: { to: '/', label: 'Overview' },
-    next: { to: '/global-treasury', label: 'Step 2: Entities' },
-  },
-  '/global-treasury': {
-    step: 2,
-    title: 'Entities & Accounts',
-    insight: 'Idle surplus across other subsidiaries.',
-    prev: { to: '/liquidity', label: 'Liquidity' },
-    next: { to: '/funding', label: 'Step 3: Funding' },
+    next: { to: '/funding', label: 'Step 2: Funding' },
   },
   '/funding': {
-    step: 3,
-    title: 'Funding & Debt',
-    insight: 'Lowest-cost plan via OR-Tools.',
-    prev: { to: '/global-treasury', label: 'Entities' },
-    next: { to: '/fx', label: 'Step 4: FX & Risk' },
-  },
-  '/fx': {
-    step: 4,
-    title: 'FX & Risk',
-    insight: 'Exposure & rate shock stress tests.',
-    prev: { to: '/funding', label: 'Funding' },
-    next: { to: '/ai', label: 'Step 5: AI & Insights' },
+    step: 2,
+    title: 'Funding',
+    insight: 'Lowest-cost feasible funding allocation.',
+    prev: { to: '/liquidity', label: 'Liquidity' },
+    next: { to: '/scenarios', label: 'Step 3: Scenarios' },
   },
   '/scenarios': {
+    step: 3,
+    title: 'Scenarios',
+    insight: 'Test delays, caps, and rate shocks live.',
+    prev: { to: '/funding', label: 'Funding' },
+    next: { to: '/intelligence', label: 'Step 4: AI Investigate' },
+  },
+  '/intelligence': {
     step: 4,
-    title: 'Scenario Planning',
-    insight: 'Deterministic shock simulations.',
-    prev: { to: '/fx', label: 'FX & Risk' },
-    next: { to: '/ai', label: 'Step 5: AI & Insights' },
-  },
-  '/ai': {
-    step: 5,
-    title: 'AI & Insights',
-    insight: '9 real-tool agents + grounded Copilot.',
-    prev: { to: '/fx', label: 'FX & Risk' },
-    next: { to: '/approvals', label: 'Step 6: Approvals' },
-  },
-  '/agents': {
-    step: 5,
-    title: 'Agent Monitor',
-    insight: 'Live 9-agent execution trace.',
-    prev: { to: '/fx', label: 'FX & Risk' },
-    next: { to: '/approvals', label: 'Step 6: Approvals' },
-  },
-  '/copilot': {
-    step: 5,
-    title: 'AI Copilot',
-    insight: 'Grounded in verified backend data.',
-    prev: { to: '/ai', label: 'AI & Insights' },
-    next: { to: '/approvals', label: 'Step 6: Approvals' },
-  },
-  '/approvals': {
-    step: 6,
-    title: 'Approvals',
-    insight: 'RBAC human sign-off required.',
-    prev: { to: '/ai', label: 'AI & Insights' },
-    next: { to: '/governance', label: 'Compliance & Audit' },
+    title: 'AI Investigate',
+    insight: 'Evidence-backed investigation and checks.',
+    prev: { to: '/scenarios', label: 'Scenarios' },
+    next: { to: '/governance', label: 'Step 5: Governance' },
   },
   '/governance': {
-    step: 6,
-    title: 'Compliance & Audit',
-    insight: 'Policy checks + append-only audit log.',
-    prev: { to: '/approvals', label: 'Approvals' },
-    next: { to: '/reports', label: 'Reports' },
+    step: 5,
+    title: 'Governance',
+    insight: 'Human sign-off and audit trail.',
+    prev: { to: '/intelligence', label: 'AI Investigate' },
   },
 }
 
@@ -378,37 +329,14 @@ export const AppShell: React.FC = () => {
               <Menu className="w-5 h-5" />
             </button>
 
-            {/* Entity Selector */}
-            <select
-              value={entityCode}
-              onChange={(e) => setEntityCode(e.target.value)}
-              aria-label="Select entity context"
-              className="hidden sm:block bg-surface-2 border border-line rounded-lg px-2.5 py-1.5 text-xs font-medium text-ink focus:outline-none focus:border-brand"
-            >
-              <option value="">Aurelia Group (All)</option>
-              {entities.map((e: any) => (
-                <option key={e.code} value={e.code}>
-                  {e.code} — {e.name}
-                </option>
-              ))}
-            </select>
-
-            {/* Reporting Currency Selector */}
-            <select
-              value={reportingCurrency}
-              onChange={(e) => setReportingCurrency(e.target.value)}
-              aria-label="Reporting currency"
-              className="hidden md:block bg-surface-2 border border-line rounded-lg px-2 py-1.5 text-xs font-mono font-medium text-ink focus:outline-none focus:border-brand"
-            >
-              {['USD', 'EUR', 'GBP', 'INR', 'SGD'].map((c) => (
-                <option key={c} value={c}>
-                  {c}
-                </option>
-              ))}
-            </select>
+            {/* Persistent Synthetic Demo Environment Badge */}
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-[10px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300">
+              <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
+              Synthetic Demo Environment
+            </span>
 
             {/* Reporting Date */}
-            <span className="hidden xl:inline text-xs font-mono text-ink-muted px-2 py-1 rounded bg-surface-2 border border-line">
+            <span className="hidden md:inline text-xs font-mono text-ink-muted px-2 py-1 rounded bg-surface-2 border border-line">
               As of {healthQ.data?.base_date || '2026-04-01'}
             </span>
           </div>
@@ -541,10 +469,6 @@ export const AppShell: React.FC = () => {
                 </>
               )}
             </div>
-            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-amber-500/10 border border-amber-500/30 text-[10px] font-semibold uppercase tracking-wider text-amber-700 dark:text-amber-300">
-              <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
-              Synthetic Demo Environment
-            </span>
           </div>
 
           <div className="flex-1">

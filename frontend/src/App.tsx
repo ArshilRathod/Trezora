@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { BrowserRouter, Route, Routes, useNavigate } from 'react-router-dom'
+import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { AuthProvider, useAuth } from './context/AuthContext'
 import { ThemeProvider } from './context/ThemeContext'
@@ -9,24 +9,13 @@ import { LandingPage } from './pages/LandingPage'
 import { GuidedExperiencePage } from './pages/GuidedExperiencePage'
 import { LoginPage } from './pages/LoginPage'
 import { OverviewPage } from './pages/OverviewPage'
-import { GlobalTreasuryPage } from './pages/GlobalTreasuryPage'
 import { LiquidityPage } from './pages/LiquidityPage'
 import { FundingPage } from './pages/FundingPage'
 import { FXPage } from './pages/FXPage'
 import { ScenarioLabPage } from './pages/ScenarioLabPage'
-import { AgentsPage } from './pages/AgentsPage'
-import { CopilotPage } from './pages/CopilotPage'
-import { AIInsightsPage } from './pages/AIInsightsPage'
 import { IntelligencePage } from './pages/IntelligencePage'
-import { CompliancePage } from './pages/CompliancePage'
-import { ApprovalsPage } from './pages/ApprovalsPage'
-import { AuditTrailPage } from './pages/AuditTrailPage'
 import { GovernancePage } from './pages/GovernancePage'
-import { ReportsPage } from './pages/ReportsPage'
 import { SettingsPage } from './pages/SettingsPage'
-import { DataIngestionPage } from './pages/DataIngestionPage'
-import { ArchitecturePage } from './pages/ArchitecturePage'
-import { ImpactPage } from './pages/ImpactPage'
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -85,23 +74,23 @@ const AppRoutes: React.FC = () => {
       ) : (
         <Route element={<AppShell />}>
           <Route path="/" element={<OverviewPage />} />
-          <Route path="/global-treasury" element={<GlobalTreasuryPage />} />
           <Route path="/liquidity" element={<LiquidityPage />} />
+          <Route path="/global-treasury" element={<Navigate to="/liquidity" replace />} />
           <Route path="/funding" element={<FundingPage />} />
           <Route path="/fx" element={<FXPage />} />
           <Route path="/scenarios" element={<ScenarioLabPage />} />
           <Route path="/intelligence" element={<IntelligencePage />} />
-          <Route path="/ai" element={<AIInsightsPage />} />
-          <Route path="/agents" element={<AgentsPage />} />
-          <Route path="/copilot" element={<CopilotPage />} />
+          <Route path="/ai" element={<Navigate to="/intelligence" replace />} />
+          <Route path="/agents" element={<Navigate to="/intelligence" replace />} />
+          <Route path="/copilot" element={<Navigate to="/intelligence" replace />} />
           <Route path="/governance" element={<GovernancePage />} />
-          <Route path="/compliance" element={<CompliancePage />} />
-          <Route path="/approvals" element={<ApprovalsPage />} />
-          <Route path="/audit" element={<AuditTrailPage />} />
-          <Route path="/reports" element={<ReportsPage />} />
-          <Route path="/data-import" element={<DataIngestionPage />} />
-          <Route path="/architecture" element={<ArchitecturePage />} />
-          <Route path="/impact" element={<ImpactPage />} />
+          <Route path="/approvals" element={<Navigate to="/governance" replace />} />
+          <Route path="/audit" element={<Navigate to="/governance" replace />} />
+          <Route path="/compliance" element={<Navigate to="/governance" replace />} />
+          <Route path="/reports" element={<Navigate to="/governance" replace />} />
+          <Route path="/impact" element={<Navigate to="/funding" replace />} />
+          <Route path="/architecture" element={<Navigate to="/" replace />} />
+          <Route path="/data-import" element={<Navigate to="/liquidity" replace />} />
           <Route path="/settings" element={<SettingsPage />} />
         </Route>
       )}
