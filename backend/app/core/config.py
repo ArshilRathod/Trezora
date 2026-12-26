@@ -25,6 +25,8 @@ class Settings(BaseSettings):
     OLLAMA_BASE_URL: str = "http://127.0.0.1:11434"
     OLLAMA_PRIMARY_MODEL: str = "qwen3.5:4b"
     OLLAMA_FALLBACK_MODEL: str = "qwen3.5:2b"
+    GEMINI_API_KEY: str = ""
+    GEMINI_MODEL: str = "gemini-2.0-flash"
     LLM_TIMEOUT_SECONDS: int = 45
     ENABLE_LLM: bool = True
 

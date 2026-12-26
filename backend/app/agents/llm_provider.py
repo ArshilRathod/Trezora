@@ -36,6 +36,13 @@ def probe_ollama_status(timeout_s: float = 1.5) -> LLMProviderStatus:
             model=None,
             detail="LLM disabled via configuration (ENABLE_LLM=false). Running deterministic tool orchestration.",
         )
+    if settings.GEMINI_API_KEY.strip():
+        return LLMProviderStatus(
+            available=True,
+            mode="gemini_llm",
+            model=settings.GEMINI_MODEL,
+            detail=f"Hosted Gemini API configured ({settings.GEMINI_MODEL}). API key kept server-side only.",
+        )
     try:
         with httpx.Client(timeout=timeout_s) as client:
             resp = client.get(f"{settings.OLLAMA_BASE_URL.rstrip('/')}/api/tags")
@@ -70,12 +77,37 @@ def probe_ollama_status(timeout_s: float = 1.5) -> LLMProviderStatus:
 
 
 def generate_llm_explanation(prompt: str, model: Optional[str] = None) -> Optional[str]:
-    """Ask local Ollama for a concise qualitative treasury explanation ONLY.
-    Never called for financial calculations. Returns None safely on failure.
+    """Ask hosted Gemini API (or local Ollama fallback) for a concise qualitative
+    treasury explanation ONLY. Never called for financial calculations.
+    Returns None safely on failure.
     """
     status = probe_ollama_status(timeout_s=1.0)
     if not status.available or not status.model:
         return None
+    if status.mode == "gemini_llm" and settings.GEMINI_API_KEY.strip():
+        chosen_model = model or settings.GEMINI_MODEL
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/{chosen_model}:generateContent"
+        try:
+            with httpx.Client(timeout=settings.LLM_TIMEOUT_SECONDS) as client:
+                resp = client.post(
+                    url,
+                    params={"key": settings.GEMINI_API_KEY.strip()},
+                    json={
+                        "contents": [{"parts": [{"text": prompt}]}],
+                        "generationConfig": {"temperature": 0.1},
+                    },
+                )
+                if resp.status_code != 200:
+                    return None
+                data = resp.json()
+                candidates = data.get("candidates") or []
+                if not candidates:
+                    return None
+                parts = candidates[0].get("content", {}).get("parts") or []
+                text = "".join(p.get("text", "") for p in parts).strip()
+                return text if text else None
+        except Exception:
+            return None
     chosen = model or status.model
     try:
         from langchain_ollama import ChatOllama

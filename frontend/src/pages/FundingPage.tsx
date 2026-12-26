@@ -25,6 +25,7 @@ export const FundingPage: React.FC = () => {
   const [result, setResult] = useState<any>(null)
   const [tamperResult, setTamperResult] = useState<any>(null)
   const [toast, setToast] = useState<{ type: 'ok' | 'err'; msg: string } | null>(null)
+  const [showConstraints, setShowConstraints] = useState(false)
 
   const sourcesQ = useQuery({ queryKey: ['funding-sources'], queryFn: async () => (await api.get('/funding/sources')).data })
   const entitiesQ = useQuery({ queryKey: ['entities'], queryFn: async () => (await api.get('/entities')).data })
@@ -149,6 +150,12 @@ export const FundingPage: React.FC = () => {
             Demo: Halve SG to $1M
           </button>
           <button
+            onClick={() => setShowConstraints((v) => !v)}
+            className="px-2.5 py-1.5 rounded-lg bg-navy-850 border border-slate-700 hover:bg-navy-800 text-xs text-slate-200"
+          >
+            {showConstraints ? 'Hide Constraints' : 'Edit Constraints'}
+          </button>
+          <button
             onClick={() => optimizeMut.mutate(undefined)}
             disabled={optimizeMut.isPending}
             className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-white text-xs font-medium disabled:opacity-50"
@@ -168,6 +175,7 @@ export const FundingPage: React.FC = () => {
         </div>
       )}
 
+      {showConstraints && (
       <Card
         title="Configurable Funding Sources & Constraints"
         subtitle="Edit caps or duration to recalculate dynamically — click Save Limits to persist changes to DB"
@@ -221,6 +229,7 @@ export const FundingPage: React.FC = () => {
           </div>
         </div>
       </Card>
+      )}
 
       {opt && (
         <>

@@ -231,6 +231,7 @@ def test_end_to_end_api_flow(client):
 
     # RBAC check: viewer cannot approve
     viewer_tok = client.post("/api/auth/login", json={"email": "viewer@trezora.demo", "password": "demo1234"}).json()["access_token"]
+    admin_tok = client.post("/api/auth/login", json={"email": "admin@trezora.demo", "password": "demo1234"}).json()["access_token"]
     approvals = client.get("/api/approvals?status=pending").json()
     assert len(approvals) >= 1
     ap_id = approvals[0]["id"]
@@ -242,8 +243,43 @@ def test_end_to_end_api_flow(client):
     )
     assert denied.status_code == 403
 
-    # Approver CAN approve
+    # Part 3 governance: administrator CANNOT approve plans above USD 1,000,000
+    admin_denied = client.post(
+        f"/api/approvals/{ap_id}/approve",
+        json={"comments": "Trying as administrator"},
+        headers={"Authorization": f"Bearer {admin_tok}"},
+    )
+    assert admin_denied.status_code == 403
+
+    # Part 3 governance: self-approval is blocked
+    db_sess = SessionLocal()
+    try:
+        from app.models.entities import Approval
+        ap_obj = db_sess.query(Approval).filter_by(id=ap_id).first()
+        orig_submitter = ap_obj.requested_by
+        ap_obj.requested_by = "approver@trezora.demo"
+        db_sess.commit()
+    finally:
+        db_sess.close()
+
     approver_tok = client.post("/api/auth/login", json={"email": "approver@trezora.demo", "password": "demo1234"}).json()["access_token"]
+    self_denied = client.post(
+        f"/api/approvals/{ap_id}/approve",
+        json={"comments": "Trying self-approval"},
+        headers={"Authorization": f"Bearer {approver_tok}"},
+    )
+    assert self_denied.status_code == 403
+
+    db_sess = SessionLocal()
+    try:
+        from app.models.entities import Approval
+        ap_obj = db_sess.query(Approval).filter_by(id=ap_id).first()
+        ap_obj.requested_by = orig_submitter
+        db_sess.commit()
+    finally:
+        db_sess.close()
+
+    # Approver CAN approve another user's request
     ok = client.post(
         f"/api/approvals/{ap_id}/approve",
         json={"comments": "Approved after reviewing policy checks and cost savings."},

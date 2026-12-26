@@ -53,7 +53,7 @@ const PRIMARY_NAV: NavItem[] = [
   { to: '/liquidity', label: 'Liquidity', icon: Activity, badgeKey: 'risk' },
   { to: '/funding', label: 'Funding & Cash Flow', icon: Coins },
   { to: '/scenarios', label: 'Risk & Scenarios', icon: SlidersHorizontal },
-  { to: '/ai', label: 'AI Copilot', icon: Sparkles },
+  { to: '/intelligence', label: 'Intelligence', icon: Sparkles },
 ]
 
 const SECONDARY_NAV: NavItem[] = [
@@ -62,6 +62,8 @@ const SECONDARY_NAV: NavItem[] = [
   { to: '/approvals', label: 'Approvals', icon: CheckSquare, badgeKey: 'approvals' },
   { to: '/governance', label: 'Compliance & Audit', icon: ShieldCheck },
   { to: '/reports', label: 'Reports', icon: FileBarChart2 },
+  { to: '/impact', label: 'Business Impact', icon: Activity },
+  { to: '/architecture', label: 'Architecture', icon: Compass },
   { to: '/settings', label: 'Settings', icon: Settings },
 ]
 

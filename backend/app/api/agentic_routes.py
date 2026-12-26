@@ -601,6 +601,19 @@ def approve_request(
         raise HTTPException(status_code=404, detail="Approval request not found.")
     if ap.status != "pending":
         raise HTTPException(status_code=400, detail=f"Approval is already '{ap.status}'.")
+    # Strict governance rules (Part 3):
+    # 1. Nobody may approve their own request.
+    if ap.requested_by and ap.requested_by.lower() == user.email.lower():
+        raise HTTPException(
+            status_code=403,
+            detail="Self-approval is not permitted. A different authorized approver must review this request.",
+        )
+    # 2. Funding plans above USD 1,000,000 may ONLY be approved by the 'approver' role (not administrator).
+    if d_to_float(ap.required_funding_usd) > 1_000_000 and user.role.lower() != "approver":
+        raise HTTPException(
+            status_code=403,
+            detail="Funding plans above USD 1,000,000 can only be approved by the 'approver' role (administrators cannot approve).",
+        )
     prev = {"status": ap.status}
     ap.status = "approved"
     ap.reviewed_by = user.email
@@ -635,6 +648,19 @@ def reject_request(
         raise HTTPException(status_code=404, detail="Approval request not found.")
     if ap.status != "pending":
         raise HTTPException(status_code=400, detail=f"Approval is already '{ap.status}'.")
+    # Strict governance rules (Part 3):
+    # 1. Nobody may approve their own request.
+    if ap.requested_by and ap.requested_by.lower() == user.email.lower():
+        raise HTTPException(
+            status_code=403,
+            detail="Self-approval is not permitted. A different authorized approver must review this request.",
+        )
+    # 2. Funding plans above USD 1,000,000 may ONLY be approved by the 'approver' role (not administrator).
+    if d_to_float(ap.required_funding_usd) > 1_000_000 and user.role.lower() != "approver":
+        raise HTTPException(
+            status_code=403,
+            detail="Funding plans above USD 1,000,000 can only be approved by the 'approver' role (administrators cannot approve).",
+        )
     prev = {"status": ap.status}
     ap.status = "rejected"
     ap.reviewed_by = user.email
