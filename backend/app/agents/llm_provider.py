@@ -85,29 +85,40 @@ def generate_llm_explanation(prompt: str, model: Optional[str] = None) -> Option
     if not status.available or not status.model:
         return None
     if status.mode == "gemini_llm" and settings.GEMINI_API_KEY.strip():
-        chosen_model = model or settings.GEMINI_MODEL
-        url = f"https://generativelanguage.googleapis.com/v1beta/models/{chosen_model}:generateContent"
-        try:
-            with httpx.Client(timeout=settings.LLM_TIMEOUT_SECONDS) as client:
-                resp = client.post(
-                    url,
-                    params={"key": settings.GEMINI_API_KEY.strip()},
-                    json={
-                        "contents": [{"parts": [{"text": prompt}]}],
-                        "generationConfig": {"temperature": 0.1},
-                    },
-                )
-                if resp.status_code != 200:
-                    return None
-                data = resp.json()
-                candidates = data.get("candidates") or []
-                if not candidates:
-                    return None
-                parts = candidates[0].get("content", {}).get("parts") or []
-                text = "".join(p.get("text", "") for p in parts).strip()
-                return text if text else None
-        except Exception:
-            return None
+        candidates_models = [model or settings.GEMINI_MODEL, "gemini-2.5-flash", "gemini-2.0-flash", "gemini-1.5-flash"]
+        seen = set()
+        models_to_try = [m for m in candidates_models if m and not (m in seen or seen.add(m))]
+        api_key = settings.GEMINI_API_KEY.strip()
+        for chosen_model in models_to_try:
+            url = f"https://generativelanguage.googleapis.com/v1beta/models/{chosen_model}:generateContent"
+            try:
+                with httpx.Client(timeout=settings.LLM_TIMEOUT_SECONDS) as client:
+                    resp = client.post(
+                        url,
+                        params={"key": api_key},
+                        json={
+                            "contents": [{"parts": [{"text": prompt}]}],
+                            "generationConfig": {"temperature": 0.1},
+                        },
+                    )
+                    if resp.status_code == 404:
+                        print(f"[TREZORA LLM] Gemini model '{chosen_model}' returned 404, trying fallback...")
+                        continue
+                    if resp.status_code != 200:
+                        print(f"[TREZORA LLM] Gemini '{chosen_model}' HTTP {resp.status_code}: {resp.text[:200]}")
+                        return None
+                    data = resp.json()
+                    candidates = data.get("candidates") or []
+                    if not candidates:
+                        return None
+                    parts = candidates[0].get("content", {}).get("parts") or []
+                    text = "".join(p.get("text", "") for p in parts).strip()
+                    if text:
+                        return text
+            except Exception as exc:
+                print(f"[TREZORA LLM] Gemini '{chosen_model}' error: {type(exc).__name__}: {exc}")
+                return None
+        return None
     chosen = model or status.model
     try:
         from langchain_ollama import ChatOllama
